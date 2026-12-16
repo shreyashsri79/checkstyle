@@ -148,6 +148,26 @@
           <param name="path"
                  value="resources/com/puppycrawl/tools/checkstyle/checks/javadoc/missingjavadocmethod/Example8.java"/>
           <param name="type" value="code"/>
+        </macro><hr class="example-separator"/>
+        <p id="Example9-config">
+          To check non-public methods even in public classes, set
+          <code>scope</code> to <code>private</code>, <code>excludeScope</code> to
+          <code>public</code> and <code>ignoreSurroundingScopeForExclusion</code> to
+          <code>true</code>.
+        </p>
+        <macro name="example">
+          <param name="path"
+                 value="resources/com/puppycrawl/tools/checkstyle/checks/javadoc/missingjavadocmethod/Example9.java"/>
+          <param name="type" value="config"/>
+        </macro>
+        <p id="Example9-code">
+          With the default value of <code>false</code>, <code>excludeScope</code>
+          would exclude every method in this public class.
+        </p>
+        <macro name="example">
+          <param name="path"
+                 value="resources/com/puppycrawl/tools/checkstyle/checks/javadoc/missingjavadocmethod/Example9.java"/>
+          <param name="type" value="code"/>
         </macro>
       </subsection>
 

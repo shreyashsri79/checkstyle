@@ -50,10 +50,15 @@
                <description>Configure annotations that allow missed documentation.</description>
             </property>
             <property name="excludeScope" type="com.puppycrawl.tools.checkstyle.api.Scope">
-               <description>Specify the visibility scope where Javadoc comments are not checked.</description>
+               <description>Specify the visibility scope where Javadoc comments are not checked. By default, a matching scope on either the member or its enclosing type excludes the member.</description>
             </property>
             <property name="ignoreMethodNamesRegex" type="java.util.regex.Pattern">
                <description>Ignore method whose names are matching specified regex.</description>
+            </property>
+            <property default-value="false"
+                      name="ignoreSurroundingScopeForExclusion"
+                      type="boolean">
+               <description>Control whether to ignore the surrounding scope when applying &lt;code&gt;excludeScope&lt;/code&gt;. The surrounding scope must still satisfy &lt;code&gt;scope&lt;/code&gt;.</description>
             </property>
             <property default-value="-1" name="minLineCount" type="int">
                <description>Control the minimal amount of lines in method to allow no documentation.</description>

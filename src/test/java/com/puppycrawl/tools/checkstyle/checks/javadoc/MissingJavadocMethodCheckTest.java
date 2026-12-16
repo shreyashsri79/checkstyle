@@ -123,6 +123,16 @@ public class MissingJavadocMethodCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testCompactSourceFileExcludePackage() throws Exception {
+        final String[] expected = {
+            "17:1: " + getCheckMessage(MSG_JAVADOC_MISSING, "helper"),
+        };
+        verifyWithInlineConfigParser(
+                getNonCompilablePath("compact/InputMissingJavadocMethodCompactExcludePackage.java"),
+                expected);
+    }
+
+    @Test
     public void testCompactSourceFileProperties() throws Exception {
         final String[] expected = {
             "36:1: " + getCheckMessage(MSG_JAVADOC_MISSING, "longMethod"),
@@ -367,6 +377,26 @@ public class MissingJavadocMethodCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testExcludePublicMethodsInPublicClass() throws Exception {
+        final String[] expected = {
+            "21:5: " + getCheckMessage(MSG_JAVADOC_MISSING, "protectedMethod"),
+            "24:5: " + getCheckMessage(MSG_JAVADOC_MISSING, "packageMethod"),
+            "27:5: " + getCheckMessage(MSG_JAVADOC_MISSING, "privateMethod"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputMissingJavadocMethodExcludePublic.java"), expected);
+    }
+
+    @Test
+    public void testIgnoreSurroundingScopeForExclusionInNestedTypes() throws Exception {
+        final String[] expected = {
+            "19:9: " + getCheckMessage(MSG_JAVADOC_MISSING, "visible"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputMissingJavadocMethodExcludeNested.java"), expected);
+    }
+
+    @Test
     public void testDoAllowMissingJavadocTagsByDefault() throws Exception {
         final String[] expected = CommonUtil.EMPTY_STRING_ARRAY;
         verifyWithInlineConfigParser(
@@ -551,7 +581,7 @@ public class MissingJavadocMethodCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testMinLineCount() throws Exception {
         final String[] expected = {
-            "14:5: " + getCheckMessage(MSG_JAVADOC_MISSING, "text2Lines"),
+            "15:5: " + getCheckMessage(MSG_JAVADOC_MISSING, "text2Lines"),
         };
         verifyWithInlineConfigParser(
                 getPath("InputMissingJavadocMethod1.java"),

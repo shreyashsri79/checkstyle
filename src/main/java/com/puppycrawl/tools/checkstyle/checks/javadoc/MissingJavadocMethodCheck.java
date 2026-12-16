@@ -101,6 +101,9 @@ public class MissingJavadocMethodCheck extends AbstractCheck {
     /** Specify the visibility scope where Javadoc comments are not checked. */
     private Scope excludeScope;
 
+    /** Ignore the surrounding scope when applying {@code excludeScope}. */
+    private boolean ignoreSurroundingScopeForExclusion;
+
     /** Control the minimal amount of lines in method to allow no documentation.*/
     private int minLineCount = DEFAULT_MIN_LINE_COUNT;
 
@@ -176,12 +179,24 @@ public class MissingJavadocMethodCheck extends AbstractCheck {
 
     /**
      * Setter to specify the visibility scope where Javadoc comments are not checked.
+     * By default, a matching scope on either the member or its enclosing type excludes the member.
      *
      * @param excludeScope a scope.
      * @since 8.21
      */
     public void setExcludeScope(Scope excludeScope) {
         this.excludeScope = excludeScope;
+    }
+
+    /**
+     * Setter to control whether to ignore the surrounding scope when applying
+     * {@code excludeScope}. The surrounding scope must still satisfy {@code scope}.
+     *
+     * @param flag whether to apply {@code excludeScope} only to the member
+     * @since 14.6.0
+     */
+    public void setIgnoreSurroundingScopeForExclusion(boolean flag) {
+        ignoreSurroundingScopeForExclusion = flag;
     }
 
     @Override
@@ -297,7 +312,7 @@ public class MissingJavadocMethodCheck extends AbstractCheck {
         return ScopeUtil.getSurroundingScope(ast)
             .map(surroundingScope -> {
                 return nodeScope != excludeScope
-                    && surroundingScope != excludeScope
+                    && (ignoreSurroundingScopeForExclusion || surroundingScope != excludeScope)
                     && nodeScope.isIn(scope)
                     && surroundingScope.isIn(scope);
             })

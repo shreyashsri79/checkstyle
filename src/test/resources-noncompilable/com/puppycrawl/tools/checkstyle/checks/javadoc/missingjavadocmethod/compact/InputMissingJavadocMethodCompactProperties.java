@@ -4,10 +4,10 @@ minLineCount = 2
 allowedAnnotations = Deprecated
 scope = private
 excludeScope = public
+ignoreSurroundingScopeForExclusion = (default)false
 allowMissingPropertyJavadoc = true
 ignoreMethodNamesRegex = ^ignored.*
 tokens = (default)METHOD_DEF, CTOR_DEF, ANNOTATION_FIELD_DEF, COMPACT_CTOR_DEF
-
 
 */
 

@@ -4,10 +4,10 @@ minLineCount = (default)-1
 allowedAnnotations = (default)Override
 scope = protected
 excludeScope = (default)null
+ignoreSurroundingScopeForExclusion = (default)false
 allowMissingPropertyJavadoc = (default)false
 ignoreMethodNamesRegex = (default)null
 tokens = (default)METHOD_DEF , CTOR_DEF , ANNOTATION_FIELD_DEF , COMPACT_CTOR_DEF
-
 
 */
 

@@ -28,6 +28,7 @@
               <li><a href="#Example6-config" class="toc-sublink">With annotations that allow missed documentation</a></li>
               <li><a href="#Example7-config" class="toc-sublink">Allow missing Javadoc for methods with 2 (<code>minLineCount</code>) or fewer lines</a></li>
               <li><a href="#Example8-config" class="toc-sublink">For <code>METHOD_DEF</code> tokens only</a></li>
+              <li><a href="#Example9-config" class="toc-sublink">To check non-public methods even in public classes, set <code>scope</code> to <code>private</code>, <code>excludeScope</code> to <code>public</code> and <code>ignoreSurroundingScopeForExclusion</code> to <code>true</code>.</a></li>
             </ul>
           </li>
           <li><a href="#MissingJavadocMethod_Example_of_Usage">Example of Usage</a></li>
@@ -100,7 +101,7 @@ public boolean isSomething()
             </tr>
             <tr>
               <td><a id="excludeScope"/><a href="#excludeScope">excludeScope</a></td>
-              <td>Specify the visibility scope where Javadoc comments are not checked.</td>
+              <td>Specify the visibility scope where Javadoc comments are not checked. By default, a matching scope on either the member or its enclosing type excludes the member.</td>
               <td><a href="../../property-types.html#Scope">Scope</a></td>
               <td><code>null</code></td>
               <td>8.21</td>
@@ -111,6 +112,13 @@ public boolean isSomething()
               <td><a href="../../property-types.html#Pattern">Pattern</a></td>
               <td><code>null</code></td>
               <td>8.21</td>
+            </tr>
+            <tr>
+              <td><a id="ignoreSurroundingScopeForExclusion"/><a href="#ignoreSurroundingScopeForExclusion">ignoreSurroundingScopeForExclusion</a></td>
+              <td>Control whether to ignore the surrounding scope when applying <code>excludeScope</code>. The surrounding scope must still satisfy <code>scope</code>.</td>
+              <td><a href="../../property-types.html#boolean">boolean</a></td>
+              <td><code>false</code></td>
+              <td>14.6.0</td>
             </tr>
             <tr>
               <td><a id="minLineCount"/><a href="#minLineCount">minLineCount</a></td>
@@ -496,6 +504,39 @@ public class Example8 {
     System.out.println("line 2");
     System.out.println("line 3");
   }
+}
+</code></pre></div><hr class="example-separator"/>
+        <p id="Example9-config">
+          To check non-public methods even in public classes, set
+          <code>scope</code> to <code>private</code>, <code>excludeScope</code> to
+          <code>public</code> and <code>ignoreSurroundingScopeForExclusion</code> to
+          <code>true</code>.
+        </p>
+        <div class="wrapper"><pre class="prettyprint"><code class="language-xml">
+&lt;module name="Checker"&gt;
+  &lt;module name="TreeWalker"&gt;
+    &lt;module name="MissingJavadocMethod"&gt;
+      &lt;property name="scope" value="private"/&gt;
+      &lt;property name="excludeScope" value="public"/&gt;
+      &lt;property name="ignoreSurroundingScopeForExclusion" value="true"/&gt;
+    &lt;/module&gt;
+  &lt;/module&gt;
+&lt;/module&gt;
+</code></pre></div>
+        <p id="Example9-code">
+          With the default value of <code>false</code>, <code>excludeScope</code>
+          would exclude every method in this public class.
+        </p>
+        <div class="wrapper"><pre class="prettyprint"><code class="language-java">
+public class Example9 {
+  public void run() {} // ok, public methods are excluded
+
+  // violation below 'Missing a Javadoc comment for 'prepare'.'
+  protected void prepare() {}
+
+  void process() {} // violation 'Missing a Javadoc comment for 'process'.'
+
+  private void finish() {} // violation 'Missing a Javadoc comment for 'finish'.'
 }
 </code></pre></div>
       </subsection>

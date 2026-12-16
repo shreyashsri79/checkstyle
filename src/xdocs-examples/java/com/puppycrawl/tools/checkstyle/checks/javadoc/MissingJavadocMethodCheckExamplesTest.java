@@ -120,4 +120,15 @@ public class MissingJavadocMethodCheckExamplesTest extends AbstractExamplesModul
         verifyWithInlineConfigParser(getPath("Example8.java"), expected);
     }
 
+    @Test
+    public void testExample9() throws Exception {
+        final String[] expected = {
+            "19:3: " + getCheckMessage(MSG_JAVADOC_MISSING, "prepare"),
+            "21:3: " + getCheckMessage(MSG_JAVADOC_MISSING, "process"),
+            "23:3: " + getCheckMessage(MSG_JAVADOC_MISSING, "finish"),
+        };
+
+        verifyWithInlineConfigParser(getPath("Example9.java"), expected);
+    }
+
 }

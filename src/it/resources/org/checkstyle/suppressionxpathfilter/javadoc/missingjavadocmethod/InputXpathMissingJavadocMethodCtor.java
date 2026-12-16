@@ -4,10 +4,10 @@ minLineCount = (default)-1
 allowedAnnotations = (default)Override
 scope = (default)public
 excludeScope = (default)null
+ignoreSurroundingScopeForExclusion = (default)false
 allowMissingPropertyJavadoc = (default)false
 ignoreMethodNamesRegex = (default)null
 tokens = CTOR_DEF
-
 
 */
 
