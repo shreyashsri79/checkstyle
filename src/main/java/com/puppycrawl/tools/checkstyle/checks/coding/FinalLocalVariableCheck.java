@@ -263,8 +263,10 @@ public class FinalLocalVariableCheck extends AbstractCheck {
             case TokenTypes.LITERAL_BREAK -> scopeStack.peek().containsBreak = true;
 
             case TokenTypes.EXPR -> {
-                // Switch labeled expression has no slist
-                if (ast.getParent().getType() == TokenTypes.SWITCH_RULE) {
+                // Switch labeled expression and braceless if-then statement have no slist
+                if (ast.getParent().getType() == TokenTypes.SWITCH_RULE
+                        || ast.getParent().getType() == TokenTypes.LITERAL_IF
+                            && ast.getPreviousSibling().getType() == TokenTypes.RPAREN) {
                     storePrevScopeUninitializedVariableData();
                 }
             }
@@ -283,8 +285,10 @@ public class FinalLocalVariableCheck extends AbstractCheck {
                 scope = scopeStack.pop().scope;
 
             case TokenTypes.EXPR -> {
-                // Switch labeled expression has no slist
-                if (parentAst.getType() == TokenTypes.SWITCH_RULE
+                // Switch labeled expression and braceless if-then statement have no slist
+                if ((parentAst.getType() == TokenTypes.SWITCH_RULE
+                        || parentAst.getType() == TokenTypes.LITERAL_IF
+                            && ast.getPreviousSibling().getType() == TokenTypes.RPAREN)
                     && shouldUpdateUninitializedVariables(parentAst)) {
                     updateAllUninitializedVariables();
                 }

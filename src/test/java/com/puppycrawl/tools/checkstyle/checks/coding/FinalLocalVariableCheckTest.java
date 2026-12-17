@@ -547,6 +547,18 @@ public class FinalLocalVariableCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testBracelessIf() throws Exception {
+        final String[] expected = {
+            "13:13: " + getCheckMessage(MSG_KEY, "u"),
+            "20:13: " + getCheckMessage(MSG_KEY, "u5"),
+            "26:13: " + getCheckMessage(MSG_KEY, "u3"),
+            "33:13: " + getCheckMessage(MSG_KEY, "u4"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputFinalLocalVariableBracelessIf.java"), expected);
+    }
+
+    @Test
     public void testMultipleAndNestedConditions() throws Exception {
         final String[] expected = CommonUtil.EMPTY_STRING_ARRAY;
         verifyWithInlineConfigParser(
