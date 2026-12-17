@@ -19,6 +19,8 @@
 
 package com.puppycrawl.tools.checkstyle.checks.coding;
 
+import java.util.regex.Pattern;
+
 import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
@@ -50,6 +52,9 @@ public class ExplicitInitializationCheck extends AbstractCheck {
      * A key is pointing to the warning message text in "messages.properties" file.
      */
     public static final String MSG_KEY = "explicit.init";
+
+    /** Octal and Unicode escapes for the null character. */
+    private static final Pattern ZERO_CHAR = Pattern.compile("'\\\\(?:0{1,3}|u+0000)'");
 
     /**
      * Control whether only explicit initializations made to null for objects should be checked.
@@ -139,7 +144,7 @@ public class ExplicitInitializationCheck extends AbstractCheck {
      */
     private static boolean isZeroChar(DetailAST exprStart) {
         return isZero(exprStart)
-            || "'\\0'".equals(exprStart.getText());
+            || ZERO_CHAR.matcher(exprStart.getText()).matches();
     }
 
     /**

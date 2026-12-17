@@ -65,6 +65,19 @@ public class ExplicitInitializationCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testZeroCharEscapes() throws Exception {
+        final String[] expected = {
+            "11:10: " + getCheckMessage(MSG_KEY, "unicode", "\\0"),
+            "12:10: " + getCheckMessage(MSG_KEY, "longOctal", "\\0"),
+            "13:10: " + getCheckMessage(MSG_KEY, "shortOctal", "\\0"),
+            "14:10: " + getCheckMessage(MSG_KEY, "zero", "\\0"),
+            "15:10: " + getCheckMessage(MSG_KEY, "repeatedU", "\\0"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputExplicitInitializationZeroCharEscapes.java"), expected);
+    }
+
+    @Test
     public void testTokensNotNull() {
         final ExplicitInitializationCheck check = new ExplicitInitializationCheck();
         assertWithMessage("Acceptable tokens should not be null")
