@@ -27,6 +27,7 @@ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.AnnotationUtil;
+import com.puppycrawl.tools.checkstyle.utils.CheckUtil;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
 /**
@@ -97,7 +98,10 @@ public class MissingOverrideOnRecordAccessorCheck extends AbstractCheck {
         final DetailAST grandParent = ast.getParent().getParent();
         if (grandParent != null && grandParent.getType() == TokenTypes.RECORD_DEF) {
             final DetailAST parameters = ast.findFirstToken(TokenTypes.PARAMETERS);
-            if (parameters.getChildCount() == 0) {
+            final int parameterCount = parameters.getChildCount(TokenTypes.PARAMETER_DEF);
+            final boolean receiverOnly = parameterCount == 1
+                    && CheckUtil.isReceiverParameter(parameters.getFirstChild());
+            if (parameterCount == 0 || receiverOnly) {
                 final String methodName = getMethodName(ast);
                 result = getRecordComponentNames(grandParent).contains(methodName);
             }

@@ -111,6 +111,16 @@ public class MissingOverrideOnRecordAccessorCheckTest extends AbstractModuleTest
     }
 
     @Test
+    public void testRecordAccessorWithReceiverParameter() throws Exception {
+        final String[] expected = {
+            "16:5: " + getCheckMessage(MSG_KEY),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputMissingOverrideOnRecordAccessorReceiver.java"),
+                expected);
+    }
+
+    @Test
     public void testNestedRecord() throws Exception {
         final String[] expected = {
             "20:9: " + getCheckMessage(MSG_KEY),
