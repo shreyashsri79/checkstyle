@@ -86,5 +86,9 @@ public class InputUnnecessaryNullCheckWithInstanceOfArithmeticDereference {
             && obj.hashCode() > 0;
     }
 
+    boolean dereferenceArrayBeforeInstanceof(Object[] values) {
+        return values != null && values[0] != null && values instanceof String[];
+    }
+
     int obj;
 }
