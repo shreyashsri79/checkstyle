@@ -23,7 +23,7 @@ import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
-import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
+import com.puppycrawl.tools.checkstyle.utils.CodePointUtil;
 
 /**
  * <div>
@@ -141,41 +141,14 @@ public class TextBlockGoogleStyleFormattingCheck extends AbstractCheck {
     }
 
     /**
-     * Determines if the Opening quotes of text block are not preceded by any code.
+     * Determines whether only whitespace precedes the opening quotes on their line.
      *
      * @param openingQuotes opening quotes
      * @return true if the opening quotes are on the new line.
      */
-    private static boolean openingQuotesAreAloneOnTheLine(DetailAST openingQuotes) {
-        final DetailAST previousSibling = openingQuotes.getPreviousSibling();
-        boolean quotesAreNotPreceded = previousSibling == null
-                || !TokenUtil.areOnSameLine(openingQuotes, previousSibling);
-        for (DetailAST parent = openingQuotes.getParent(); parent != null;
-             parent = parent.getParent()) {
-            if (!quotesAreNotPreceded || parent.getType() == TokenTypes.ELIST
-                    || parent.getType() == TokenTypes.EXPR) {
-                continue;
-            }
-            if (parent.getType() == TokenTypes.METHOD_DEF) {
-                quotesAreNotPreceded = !quotesArePrecededWithComma(openingQuotes);
-            }
-            else {
-                quotesAreNotPreceded = !TokenUtil.areOnSameLine(openingQuotes, parent);
-            }
-        }
-        return quotesAreNotPreceded;
-    }
-
-    /**
-     * Determines if opening quotes are preceded by {@code ,}.
-     *
-     * @param openingQuotes the quotes
-     * @return true if {@code ,} is present before opening quotes.
-     */
-    private static boolean quotesArePrecededWithComma(DetailAST openingQuotes) {
-        final DetailAST expression = openingQuotes.getParent();
-        return expression.getPreviousSibling() != null
-                && TokenUtil.areOnSameLine(openingQuotes, expression.getPreviousSibling());
+    private boolean openingQuotesAreAloneOnTheLine(DetailAST openingQuotes) {
+        final int[] line = getLineCodePoints(openingQuotes.getLineNo() - 1);
+        return CodePointUtil.hasWhitespaceBefore(openingQuotes.getColumnNo(), line);
     }
 
     /**

@@ -74,4 +74,11 @@ public class InputTextBlockGoogleStyleFormattingTextBlockAsArgument {
 
     void foo(String... a) {
     }
+
+    String[] values = {
+        // violation below 'Opening quotes (""") of text-block must be on the new line'
+        "a", """
+             b
+             """
+    };
 }

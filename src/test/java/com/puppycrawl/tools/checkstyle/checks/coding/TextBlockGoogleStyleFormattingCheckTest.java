@@ -483,6 +483,7 @@ public class TextBlockGoogleStyleFormattingCheckTest extends AbstractModuleTestS
             "25:18: " + getCheckMessage(MSG_OPEN_QUOTES_ERROR),
             "27:23: " + getCheckMessage(MSG_OPEN_QUOTES_ERROR),
             "35:21: " + getCheckMessage(MSG_OPEN_QUOTES_ERROR),
+            "80:14: " + getCheckMessage(MSG_OPEN_QUOTES_ERROR),
         };
         verifyWithInlineConfigParser(
                 getPath("InputTextBlockGoogleStyleFormattingTextBlockAsArgument.java"),
