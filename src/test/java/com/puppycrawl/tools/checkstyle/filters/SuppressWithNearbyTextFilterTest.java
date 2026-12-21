@@ -40,6 +40,7 @@ import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.SeverityLevel;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.api.Violation;
+import com.puppycrawl.tools.checkstyle.checks.TodoCommentCheck;
 import com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck;
 import com.puppycrawl.tools.checkstyle.checks.naming.ConstantNameCheck;
 import com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck;
@@ -272,6 +273,21 @@ public class SuppressWithNearbyTextFilterTest extends AbstractModuleTestSupport 
             getPath("InputSuppressWithNearbyTextFilter"
                     + "VariableNearbyTextPatternAndLineRange.xml.txt"),
             violationMessages, removeSuppressed(violationMessages, suppressedMessages)
+        );
+    }
+
+    @Test
+    public void testNearbyTextPatternWithLookahead() throws Exception {
+        final String message = getCheckMessage(TodoCommentCheck.class,
+                TodoCommentCheck.MSG_KEY, "TODO:");
+        final String[] violationMessages = {
+            "19:7: " + message,
+            "20:7: " + message,
+        };
+
+        verifyFilterWithInlineConfigParser(
+            getPath("InputSuppressWithNearbyTextFilterLookahead.java"),
+            violationMessages, "20:7: " + message
         );
     }
 

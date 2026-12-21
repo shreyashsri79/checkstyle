@@ -245,7 +245,7 @@ public class SuppressWithNearbyTextFilter extends AbstractAutomaticBean implemen
         Suppression suppression = null;
         if (nearbyTextMatcher.find()) {
             final String text = nearbyTextMatcher.group(0);
-            suppression = new Suppression(text, lineNo + 1, this);
+            suppression = new Suppression(line, text, lineNo + 1, this);
         }
 
         return suppression;
@@ -289,12 +289,14 @@ public class SuppressWithNearbyTextFilter extends AbstractAutomaticBean implemen
         /**
          * Constructs new {@code Suppression} instance.
          *
+         * @param line full source line containing the suppression.
          * @param text suppression text.
          * @param lineNo suppression line number.
          * @param filter the {@code SuppressWithNearbyTextFilter} with the context.
          * @throws IllegalArgumentException if there is an error in the filter regex syntax.
          */
         private Suppression(
+                String line,
                 String text,
                 int lineNo,
                 SuppressWithNearbyTextFilter filter
@@ -304,20 +306,20 @@ public class SuppressWithNearbyTextFilter extends AbstractAutomaticBean implemen
             String format = "";
             try {
                 format = CommonUtil.fillTemplateWithStringsByRegexp(
-                        filter.checkPattern, text, nearbyTextPattern);
+                        filter.checkPattern, line, nearbyTextPattern);
                 eventSourceRegexp = Pattern.compile(format);
                 if (filter.messagePattern != null) {
                     format = CommonUtil.fillTemplateWithStringsByRegexp(
-                            filter.messagePattern, text, nearbyTextPattern);
+                            filter.messagePattern, line, nearbyTextPattern);
                     eventMessageRegexp = Pattern.compile(format);
                 }
                 if (filter.idPattern != null) {
                     format = CommonUtil.fillTemplateWithStringsByRegexp(
-                            filter.idPattern, text, nearbyTextPattern);
+                            filter.idPattern, line, nearbyTextPattern);
                     eventIdRegexp = Pattern.compile(format);
                 }
                 format = CommonUtil.fillTemplateWithStringsByRegexp(lineRange,
-                                                                    text, nearbyTextPattern);
+                                                                    line, nearbyTextPattern);
 
                 final int range = parseRange(format, lineRange, text);
 
