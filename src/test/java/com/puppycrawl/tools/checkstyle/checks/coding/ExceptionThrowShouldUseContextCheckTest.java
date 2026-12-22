@@ -164,6 +164,7 @@ public class ExceptionThrowShouldUseContextCheckTest extends AbstractModuleTestS
     public void testRecord() throws Exception {
         final String[] expected = {
             "19:13: " + getCheckMessage(MSG_KEY),
+            "61:13: " + getCheckMessage(MSG_KEY),
         };
 
         verifyWithInlineConfigParser(
