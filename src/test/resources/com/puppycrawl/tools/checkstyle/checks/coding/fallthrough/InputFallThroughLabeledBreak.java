@@ -95,7 +95,7 @@ public class InputFallThroughLabeledBreak {
 
                         }
                     }
-                case 11:
+                case 11: // violation 'Fall through from previous branch of the switch statement.'
                     return 1;
                 case 12: {
                     int i = 1;

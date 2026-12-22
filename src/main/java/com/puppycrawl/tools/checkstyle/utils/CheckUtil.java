@@ -618,7 +618,7 @@ public final class CheckUtil {
             case TokenTypes.LITERAL_SWITCH -> checkSwitch(ast, useContinue,
                     labelsForCurrentSwitchScope);
             case TokenTypes.LITERAL_SYNCHRONIZED ->
-                checkSynchronized(ast, useBreak, useContinue,
+                isTerminated(ast.findFirstToken(TokenTypes.SLIST), useBreak, useContinue,
                     labelsForCurrentSwitchScope);
             case TokenTypes.LABELED_STAT -> {
                 final String label = ast.getFirstChild().getText();
@@ -799,39 +799,45 @@ public final class CheckUtil {
      * Checks if a given switch terminated by return, throw or,
      * if allowed break, continue.
      *
-     * @param literalSwitchAst loop to check
+     * @param literalSwitchAst switch to check
      * @param useContinue should we consider continue as terminator
      * @param labels label names
      * @return true if switch is terminated
      */
     private static boolean checkSwitch(DetailAST literalSwitchAst,
                                        boolean useContinue, Set<String> labels) {
-        DetailAST caseGroup = literalSwitchAst.findFirstToken(TokenTypes.CASE_GROUP);
-        boolean isTerminated = caseGroup != null;
-        while (isTerminated && caseGroup.getType() != TokenTypes.RCURLY) {
-            final DetailAST caseBody =
-                caseGroup.findFirstToken(TokenTypes.SLIST);
-            isTerminated = caseBody != null
-                    && isTerminated(caseBody, false, useContinue, labels);
-            caseGroup = caseGroup.getNextSibling();
+        DetailAST branch = getNextNonCommentAst(literalSwitchAst.findFirstToken(TokenTypes.LCURLY));
+        boolean exhaustive = false;
+        boolean isTerminated = true;
+        while (isTerminated && branch.getType() != TokenTypes.RCURLY) {
+            exhaustive = exhaustive || TokenUtil.findFirstTokenByPredicate(branch,
+                    CheckUtil::isExhaustiveSwitchLabel).isPresent();
+            final DetailAST body = branch.findFirstToken(TokenTypes.SLIST);
+            isTerminated = branch.findFirstToken(TokenTypes.LITERAL_THROW) != null
+                    || body != null && isTerminated(body, false, useContinue, labels);
+            branch = getNextNonCommentAst(branch);
         }
-        return isTerminated;
+        return exhaustive && isTerminated;
     }
 
     /**
-     * Checks if a given synchronized block terminated by return, throw or,
-     * if allowed break, continue.
+     * Checks for a default label or a pattern or null label, which requires the compiler
+     * to check the switch for exhaustiveness.
      *
-     * @param synchronizedAst synchronized block to check.
-     * @param useBreak should we consider break as terminator
-     * @param useContinue should we consider continue as terminator
-     * @param labels label names
-     * @return true if synchronized block is terminated
+     * @param ast child of a case group or switch rule
+     * @return true if the label implies the switch is exhaustive
      */
-    private static boolean checkSynchronized(final DetailAST synchronizedAst, boolean useBreak,
-                                      boolean useContinue, Set<String> labels) {
-        return isTerminated(
-            synchronizedAst.findFirstToken(TokenTypes.SLIST), useBreak, useContinue, labels);
+    private static boolean isExhaustiveSwitchLabel(DetailAST ast) {
+        boolean result = ast.getType() == TokenTypes.LITERAL_DEFAULT;
+        if (ast.getType() == TokenTypes.LITERAL_CASE) {
+            final DetailAST expression = ast.findFirstToken(TokenTypes.EXPR);
+            result = ast.findFirstToken(TokenTypes.PATTERN_VARIABLE_DEF) != null
+                    || ast.findFirstToken(TokenTypes.RECORD_PATTERN_DEF) != null
+                    || ast.findFirstToken(TokenTypes.PATTERN_DEF) != null
+                    || expression != null
+                    && expression.findFirstToken(TokenTypes.LITERAL_NULL) != null;
+        }
+        return result;
     }
 
     /**
