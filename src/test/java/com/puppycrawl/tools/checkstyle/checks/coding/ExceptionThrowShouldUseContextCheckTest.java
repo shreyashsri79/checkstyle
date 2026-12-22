@@ -163,6 +163,17 @@ public class ExceptionThrowShouldUseContextCheckTest extends AbstractModuleTestS
     }
 
     @Test
+    public void testLocalScope() throws Exception {
+        final String[] expected = {
+            "29:17: " + getCheckMessage(MSG_KEY),
+        };
+
+        verifyWithInlineConfigParser(
+                getPath("InputExceptionThrowShouldUseContextLocalScope.java"),
+                expected);
+    }
+
+    @Test
     public void testRecord() throws Exception {
         final String[] expected = {
             "19:13: " + getCheckMessage(MSG_KEY),

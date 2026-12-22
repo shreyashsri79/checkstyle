@@ -176,7 +176,7 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
         final List<DetailAST> methodScopes = findEnclosingMethodScopes(catchAst);
         for (DetailAST methodScope : methodScopes) {
             collectParameters(methodScope, contextVars);
-            collectLocalVariablesOutsideCatch(methodScope, catchAst, contextVars);
+            collectLocalVariablesOutsideTry(methodScope, catchAst.getParent(), contextVars);
         }
         final DetailAST enclosingClass = findEnclosingClassLike(catchAst);
         final boolean isStaticMethod = isStaticScope(methodScopes);
@@ -310,23 +310,23 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
     }
 
     /**
-     * Recursively collects local variables within a method, skipping the catch AST node
+     * Recursively collects local variables within a method, skipping the associated try statement
      * and nested types.
      *
      * @param node AST node to search
-     * @param catchAst catch AST node to skip
+     * @param tryAst try statement whose declarations are out of scope in the catch block
      * @param contextVars set to add variable names to
      */
-    private static void collectLocalVariablesOutsideCatch(DetailAST node, DetailAST catchAst,
-                                                          Set<String> contextVars) {
+    private static void collectLocalVariablesOutsideTry(DetailAST node, DetailAST tryAst,
+                                                        Set<String> contextVars) {
         for (DetailAST child = node.getFirstChild(); child != null;
                 child = child.getNextSibling()) {
-            if (child.equals(catchAst)) {
+            if (child.equals(tryAst)) {
                 continue;
             }
             processLocalVariableDef(child, contextVars);
             if (!TokenUtil.isTypeDeclaration(child.getType())) {
-                collectLocalVariablesOutsideCatch(child, catchAst, contextVars);
+                collectLocalVariablesOutsideTry(child, tryAst, contextVars);
             }
         }
     }
