@@ -42,4 +42,32 @@ public record InputExceptionThrowShouldUseContextRecord(String name, int value) 
             }
         }
     }
+
+    int parse(String value) {
+        try {
+            return Integer.parseInt(value);
+        }
+        catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid job " + this.name, ex);
+        }
+    }
+
+    void instanceMethod() {
+        try {
+            riskyOperation();
+        }
+        catch (IOException ex) {
+            // violation below 'Exception throw should always use context variables.'
+            throw new RuntimeException("error", ex);
+        }
+    }
+
+    static void staticMethod() {
+        try {
+            riskyOperation();
+        }
+        catch (IOException ex) {
+            throw new RuntimeException("error", ex);
+        }
+    }
 }

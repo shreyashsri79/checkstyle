@@ -237,35 +237,6 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
     }
 
     /**
-     * Collects parameters from a method, constructor, or lambda.
-     *
-     * @param methodAst method-like AST node
-     * @param contextVars set to add parameter names to
-     */
-    private static void collectParameters(DetailAST methodAst, Set<String> contextVars) {
-        if (methodAst.getType() == TokenTypes.COMPACT_CTOR_DEF) {
-            collectCompactCtorParameters(methodAst, contextVars);
-        }
-        else {
-            collectStandardParameters(methodAst, contextVars);
-        }
-    }
-
-    /**
-     * Collects parameters from a compact constructor in a record.
-     *
-     * @param compactCtorDef compact constructor AST node
-     * @param contextVars set to add parameter names to
-     */
-    private static void collectCompactCtorParameters(DetailAST compactCtorDef,
-                                                     Set<String> contextVars) {
-        final DetailAST recordDef = compactCtorDef.getParent().getParent();
-        final DetailAST recordComponents =
-                recordDef.findFirstToken(TokenTypes.RECORD_COMPONENTS);
-        addRecordComponents(recordComponents, contextVars);
-    }
-
-    /**
      * Adds record component names to context variables.
      *
      * @param recordComponents record components AST node
@@ -284,13 +255,12 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
     }
 
     /**
-     * Collects parameters from a standard method, constructor, or lambda.
+     * Collects explicit parameters from a method, constructor, or lambda.
      *
      * @param methodAst method-like AST node
      * @param contextVars set to add parameter names to
      */
-    private static void collectStandardParameters(DetailAST methodAst,
-                                                  Set<String> contextVars) {
+    private static void collectParameters(DetailAST methodAst, Set<String> contextVars) {
         final DetailAST parameters = methodAst.findFirstToken(TokenTypes.PARAMETERS);
         if (parameters != null) {
             for (DetailAST param = parameters.getFirstChild();
@@ -303,7 +273,7 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
                 }
             }
         }
-        else {
+        else if (methodAst.getType() == TokenTypes.LAMBDA) {
             final DetailAST singleParam = methodAst.findFirstToken(TokenTypes.IDENT);
             contextVars.add(singleParam.getText());
         }
@@ -426,6 +396,11 @@ public class ExceptionThrowShouldUseContextCheck extends AbstractCheck {
      */
     private static void collectFields(DetailAST classDef, Set<String> contextVars,
                                       boolean isStaticMethod) {
+        if (!isStaticMethod && classDef.getType() == TokenTypes.RECORD_DEF) {
+            final DetailAST recordComponents =
+                    classDef.findFirstToken(TokenTypes.RECORD_COMPONENTS);
+            addRecordComponents(recordComponents, contextVars);
+        }
         final DetailAST container;
         if (classDef.getType() == TokenTypes.COMPACT_COMPILATION_UNIT) {
             container = classDef;
