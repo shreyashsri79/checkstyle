@@ -525,6 +525,18 @@ public class FallThroughCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testLabeledBlock() throws Exception {
+        final String[] expected = {
+            "19:13: " + getCheckMessage(MSG_FALL_THROUGH),
+            "30:13: " + getCheckMessage(MSG_FALL_THROUGH),
+            "50:13: " + getCheckMessage(MSG_FALL_THROUGH),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputFallThroughLabeledBlock.java"),
+                expected);
+    }
+
+    @Test
     public void testLabeledBreak() throws Exception {
         final String[] expected = {
             "51:17: " + getCheckMessage(MSG_FALL_THROUGH),

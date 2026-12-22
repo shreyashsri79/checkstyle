@@ -600,10 +600,13 @@ public final class CheckUtil {
         return switch (ast.getType()) {
             case TokenTypes.LITERAL_RETURN, TokenTypes.LITERAL_YIELD,
                     TokenTypes.LITERAL_THROW -> true;
-            case TokenTypes.LITERAL_BREAK -> useBreak
-                    || hasLabel(ast, labelsForCurrentSwitchScope);
-            case TokenTypes.LITERAL_CONTINUE -> useContinue
-                    || hasLabel(ast, labelsForCurrentSwitchScope);
+            case TokenTypes.LITERAL_BREAK, TokenTypes.LITERAL_CONTINUE -> {
+                final boolean allowed = ast.getType() == TokenTypes.LITERAL_BREAK && useBreak
+                        || ast.getType() == TokenTypes.LITERAL_CONTINUE && useContinue;
+                final DetailAST target = ast.findFirstToken(TokenTypes.IDENT);
+                yield allowed || target != null
+                        && !labelsForCurrentSwitchScope.contains(target.getText());
+            }
             case TokenTypes.SLIST -> checkSlist(ast, useBreak, useContinue,
                     labelsForCurrentSwitchScope);
             case TokenTypes.LITERAL_IF -> checkIf(ast, useBreak, useContinue,
@@ -618,28 +621,41 @@ public final class CheckUtil {
                 checkSynchronized(ast, useBreak, useContinue,
                     labelsForCurrentSwitchScope);
             case TokenTypes.LABELED_STAT -> {
-                labelsForCurrentSwitchScope.add(ast.getFirstChild().getText());
-                yield isTerminated(ast.getLastChild(), useBreak, useContinue,
-                        labelsForCurrentSwitchScope);
+                final String label = ast.getFirstChild().getText();
+                labelsForCurrentSwitchScope.add(label);
+                final DetailAST body = ast.getLastChild();
+                yield isTerminated(body, useBreak, useContinue, labelsForCurrentSwitchScope)
+                        && !hasBreakToLabel(body, label);
             }
             default -> false;
         };
     }
 
     /**
-     * Checks if given break or continue ast has outer label.
+     * Checks whether a break allows a labeled statement to complete normally.
      *
-     * @param statement break or continue node
-     * @param labelsForCurrentSwitchScope the Set labels for the current scope of the switch
-     * @return true if local label used
+     * @param ast subtree to search
+     * @param label target label
+     * @return true if a break exits the labeled statement
      */
-    private static boolean hasLabel(DetailAST statement, Set<String> labelsForCurrentSwitchScope) {
-        return Optional.ofNullable(statement)
-                .map(DetailAST::getFirstChild)
-                .filter(child -> child.getType() == TokenTypes.IDENT)
-                .map(DetailAST::getText)
-                .filter(label -> !labelsForCurrentSwitchScope.contains(label))
-                .isPresent();
+    private static boolean hasBreakToLabel(DetailAST ast, String label) {
+        final boolean result;
+        if (ast.getType() == TokenTypes.LITERAL_BREAK) {
+            final DetailAST target = ast.findFirstToken(TokenTypes.IDENT);
+            result = target != null && label.equals(target.getText());
+        }
+        else if (ast.getType() == TokenTypes.LITERAL_TRY
+                && ast.getLastChild().getType() == TokenTypes.LITERAL_FINALLY
+                && isTerminated(ast.getLastChild().findFirstToken(TokenTypes.SLIST))) {
+            // An abrupt finally overrides any break in the try or catch blocks.
+            result = hasBreakToLabel(ast.getLastChild(), label);
+        }
+        else {
+            result = ast.getType() != TokenTypes.OBJBLOCK
+                    && TokenUtil.findFirstTokenByPredicate(ast,
+                        child -> hasBreakToLabel(child, label)).isPresent();
+        }
+        return result;
     }
 
     /**
