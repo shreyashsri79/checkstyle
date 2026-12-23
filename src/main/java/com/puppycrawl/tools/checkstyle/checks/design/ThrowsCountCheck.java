@@ -133,8 +133,7 @@ public final class ThrowsCountCheck extends AbstractCheck {
     private void visitLiteralThrows(DetailAST ast) {
         if ((!ignorePrivateMethods || !isInPrivateMethod(ast))
                 && !isOverriding(ast)) {
-            // Account for all the commas!
-            final int count = (ast.getChildCount() + 1) / 2;
+            final int count = ast.getChildCount(TokenTypes.COMMA) + 1;
             if (count > max) {
                 log(ast, MSG_KEY, count, max);
             }

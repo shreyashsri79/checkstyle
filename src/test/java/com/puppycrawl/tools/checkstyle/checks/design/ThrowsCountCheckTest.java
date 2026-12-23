@@ -127,6 +127,15 @@ public class ThrowsCountCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testThrowsCountTypeUseAnnotations() throws Exception {
+        final String[] expected = {
+            "23:22: " + getCheckMessage(MSG_KEY, 3, 2),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputThrowsCountTypeUseAnnotations.java"), expected);
+    }
+
+    @Test
     public void testThrowsCountMaxAllowZero() throws Exception {
         final String[] expected = {
             "17:20: " + getCheckMessage(MSG_KEY, 1, 0),
