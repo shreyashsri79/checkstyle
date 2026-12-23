@@ -91,6 +91,7 @@ public class UnusedTryResourceShouldBeUnnamedCheck extends AbstractCheck {
         TokenTypes.DOT,
         TokenTypes.LITERAL_NEW,
         TokenTypes.METHOD_CALL,
+        TokenTypes.METHOD_REF,
         TokenTypes.TYPE,
     };
 
@@ -203,7 +204,7 @@ public class UnusedTryResourceShouldBeUnnamedCheck extends AbstractCheck {
     private static boolean isResourceUsageCandidate(DetailAST identAst) {
         return !isResourceDeclarationIdent(identAst)
                 && (!TokenUtil.isOfType(identAst.getParent(), INVALID_RESOURCE_IDENT_PARENTS)
-                        || isObjectReferenceInDot(identAst));
+                        || isObjectReference(identAst));
     }
 
     /**
@@ -220,16 +221,15 @@ public class UnusedTryResourceShouldBeUnnamedCheck extends AbstractCheck {
     }
 
     /**
-     * Returns {@code true} when {@code identAst} is the <em>first</em> child of a
-     * {@link TokenTypes#DOT} node, meaning it is the object reference in an expression
-     * such as {@code a.close()} — a genuine use of the variable.
+     * Checks whether the identifier is the receiver in a dot expression or method
+     * reference, such as {@code a.close()} or {@code a::close}.
      *
      * @param identAst the {@link TokenTypes#IDENT} token
-     * @return {@code true} if the IDENT is the left-hand operand of a dot expression
+     * @return {@code true} if the IDENT is the receiver
      */
-    private static boolean isObjectReferenceInDot(DetailAST identAst) {
+    private static boolean isObjectReference(DetailAST identAst) {
         final DetailAST parent = identAst.getParent();
-        return parent.getType() == TokenTypes.DOT
+        return TokenUtil.isOfType(parent, TokenTypes.DOT, TokenTypes.METHOD_REF)
                 && identAst.equals(parent.getFirstChild());
     }
 

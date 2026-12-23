@@ -203,6 +203,16 @@ public class UnusedTryResourceShouldBeUnnamedCheckTest extends AbstractModuleTes
     }
 
     @Test
+    public void testMethodReference() throws Exception {
+        final String[] expected = {
+            "15:18: " + getCheckMessage(MSG_UNUSED_TRY_RESOURCE, "lines"),
+        };
+        verifyWithInlineConfigParser(
+            getPath("InputUnusedTryResourceShouldBeUnnamedMethodReference.java"),
+            expected);
+    }
+
+    @Test
     public void testHandlers() throws Exception {
         final String[] expected = {
             "15:27: " + getCheckMessage(MSG_UNUSED_TRY_RESOURCE, "reader"),
