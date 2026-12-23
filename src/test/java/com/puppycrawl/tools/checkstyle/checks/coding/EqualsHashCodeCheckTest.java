@@ -110,6 +110,15 @@ public class EqualsHashCodeCheckTest extends AbstractModuleTestSupport {
     }
 
     @Test
+    public void testVarargs() throws Exception {
+        final String[] expected = {
+            "20:9: " + getCheckMessage(MSG_KEY_EQUALS),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputEqualsHashCodeVarargs.java"), expected);
+    }
+
+    @Test
     public void testTokensNotNull() {
         final EqualsHashCodeCheck check = new EqualsHashCodeCheck();
         assertWithMessage("Acceptable tokens should not be null")

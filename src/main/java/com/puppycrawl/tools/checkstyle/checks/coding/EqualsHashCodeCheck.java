@@ -150,7 +150,8 @@ public class EqualsHashCodeCheck extends AbstractCheck {
         final DetailAST typeNode = paramNode.findFirstToken(TokenTypes.TYPE);
         final FullIdent fullIdent = FullIdent.createFullIdentBelow(typeNode);
         final String name = fullIdent.getText();
-        return "Object".equals(name) || "java.lang.Object".equals(name);
+        return paramNode.findFirstToken(TokenTypes.ELLIPSIS) == null
+                && ("Object".equals(name) || "java.lang.Object".equals(name));
     }
 
     @Override
